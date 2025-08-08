@@ -1,23 +1,52 @@
 {
   "name": "vscode-chat",
   "displayName": "Antmedia Chat",
+  "publisher": "Rahul kumar", 
   "description": "VS Code extension for WebRTC chat using Ant Media conference mode.",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.60.0"
   },
   "activationEvents": [
+    "onView:antmedia.emptyView",
     "onCommand:antmedia-chat.openChat"
   ],
   "main": "./dist/extension.js",
   "contributes": {
-    "commands": [
+  "viewsContainers": {
+    "activitybar": [
       {
-        "command": "antmedia-chat.openChat",
-        "title": "AntMedia Chat: Open Chat"
+        "id": "antmedia",
+        "title": "AntMedia Chat",
+        "icon": "assets/icons/chat.svg"
       }
     ]
   },
+  "views": {
+      "antmedia": [
+        {
+          "id": "antmedia.emptyView",
+          "name": "Chat (Open)",
+          "icon": "assets/icons/chat.svg"
+        }
+      ]
+    },
+  "commands": [
+    {
+      "command": "antmedia-chat.openChat",
+      "title": "AntMedia Chat: Open Chat"
+    }
+  ],
+  "menus": {
+    "commandPalette": [
+      {
+        "command": "antmedia-chat.openChat",
+        "when": "editorTextFocus",
+        "group": "navigation"
+      }
+    ]
+  }
+},
   "scripts": {
     "vscode:prepublish": "tsc -p ./",
     "compile": "tsc -p ./"

@@ -1,22 +1,38 @@
 // File: src/extension.ts
 import * as vscode from 'vscode';
 
-export function activate(context: vscode.ExtensionContext) {
-  context.subscriptions.push(
-    vscode.commands.registerCommand('antmedia-chat.openChat', () => {
-      const panel = vscode.window.createWebviewPanel(
-        'antmediaChat',
-        'AntMedia Chat',
-        vscode.ViewColumn.Beside,
-        {
-          enableScripts: true,
-          localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'assets')]
-        }
-      );
 
-      panel.webview.html = getWebviewContent(panel.webview, context.extensionUri);
-    })
-  );
+export function activate(context: vscode.ExtensionContext) {
+  console.log("Activating AntMedia Chat extension");
+
+  // Dummy tree view registration to prevent blank tree warning
+  const dummyTreeDataProvider: vscode.TreeDataProvider<string> = {
+    getTreeItem: (element: string) => new vscode.TreeItem(element),
+    getChildren: () => Promise.resolve([]),
+  };
+
+  vscode.window.registerTreeDataProvider('antmedia.emptyView', dummyTreeDataProvider);
+
+
+
+  const openChatCommand = vscode.commands.registerCommand('antmedia-chat.openChat', () => {
+    const panel = vscode.window.createWebviewPanel(
+      'antmediaChat',
+      'AntMedia Chat',
+      vscode.ViewColumn.Beside,
+      {
+        enableScripts: true,
+        localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'assets')]
+      }
+    );
+
+    panel.webview.html = getWebviewContent(panel.webview, context.extensionUri);
+  });
+
+  context.subscriptions.push(openChatCommand);
+
+  // Automatically open WebView when view is activated
+  vscode.commands.executeCommand('antmedia-chat.openChat');
 }
 
 function getWebviewContent(panel: vscode.Webview, extensionUri: vscode.Uri): string {
@@ -76,7 +92,7 @@ function getWebviewContent(panel: vscode.Webview, extensionUri: vscode.Uri): str
     });
 
     webRTCAdaptor = new WebRTCAdaptor({
-      websocket_url: "wss://your-antmedia-server:5443/WebRTCAppEE/websocket",
+      websocket_url: "wss://ams.interactivecomms.com:5443/WebRTCAppEE/websocket",
       isPlayMode: false,
       mediaConstraints: { video: false, audio: false },
       dataChannelEnabled: true,
